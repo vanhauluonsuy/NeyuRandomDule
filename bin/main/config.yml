@@ -1,0 +1,257 @@
+debug: false
+
+# Có thể đổi riêng từng lệnh. KHÔNG thêm dấu / ở đầu.
+# Sau khi đổi lệnh, dùng lệnh admin (vd /rtpadmin reload) hoặc restart server để áp dụng.
+commands:
+  open:
+    enabled: true
+    command: "rtp"
+  join:
+    enabled: true
+    command: "joinrtp"
+  leave:
+    enabled: true
+    command: "leavertp"
+  status:
+    enabled: true
+    command: "rtpstatus"
+  admin:
+    enabled: true
+    command: "rtpadmin"
+
+# Hiển thị liên tục khi người chơi đang thực sự nằm trong hàng chờ.
+# Khi player hủy teleport (rời hàng chờ) thì actionbar này sẽ biến mất.
+queue-actionbar:
+  enabled: true
+  update-ticks: 20
+  message: "&eĐang chờ tại &f%world_name% &8| &7Có &f%world_queue_size% người &8| &c/%leave_command% để hủy"
+
+# BossBar hiển thị cho cả 2 người ngay khi ghép cặp thành công, đếm ngược tới lúc random teleport.
+bossbar:
+  enabled: true
+  title: "&aĐã tìm thấy người chơi! Teleport sau &f%seconds%&a giây..."
+  color: GREEN
+  style: SOLID
+
+worlds:
+  world:
+    enabled: true
+    display-name: "&aThế Giới Sinh Tồn"
+    # permission: "rtp.world.world"   # bỏ trống = ai cũng vào được
+    menu:
+      slot: 11
+      material: GRASS_BLOCK
+      name: "&a&lTHẾ GIỚI SINH TỒN"
+      lore:
+        - "&7Ghép cặp và random teleport"
+        - "&7tới world: &f%world%"
+        - ""
+        - "&7Đang chờ: &f%world_queue_size% người"
+        - ""
+        - "&eNhấn để chọn"
+      # custom-model-data: 1001
+      # head-texture: ""
+      # head-owner: ""
+  world_nether:
+    enabled: true
+    display-name: "&cĐịa Ngục"
+    menu:
+      slot: 13
+      material: NETHERRACK
+      name: "&c&lĐỊA NGỤC"
+      lore:
+        - "&7Ghép cặp và random teleport"
+        - "&7tới world: &f%world%"
+        - ""
+        - "&7Đang chờ: &f%world_queue_size% người"
+        - ""
+        - "&eNhấn để chọn"
+  world_the_end:
+    enabled: true
+    display-name: "&dThe End"
+    menu:
+      slot: 15
+      material: END_STONE
+      name: "&d&lTHE END"
+      lore:
+        - "&7Ghép cặp và random teleport"
+        - "&7tới world: &f%world%"
+        - ""
+        - "&7Đang chờ: &f%world_queue_size% người"
+        - ""
+        - "&eNhấn để chọn"
+
+pools:
+  mining:
+    enabled: false
+    display-name: "&6Mining"
+    worlds:
+      - "mine1"
+      - "mine2"
+      - "mine3"
+    menu:
+      slot: 20
+      material: DIAMOND_PICKAXE
+      name: "&6&lMINING"
+      lore:
+        - "&7Ghép cặp và random teleport"
+        - "&7tới một trong các world đào khoáng sản"
+        - ""
+        - "&7Đang chờ: &f%world_queue_size% người"
+        - ""
+        - "&eNhấn để chọn"
+  pvp:
+    enabled: false
+    display-name: "&cPvP Arena"
+    worlds:
+      - "arena1"
+      - "arena2"
+    menu:
+      slot: 24
+      material: DIAMOND_SWORD
+      name: "&c&lPVP ARENA"
+      lore:
+        - "&7Ghép cặp và random teleport"
+        - "&7tới một trong các arena PvP"
+        - ""
+        - "&7Đang chờ: &f%world_queue_size% người"
+        - ""
+        - "&eNhấn để chọn"
+
+teleport:
+  # Khoảng cách (block) giữa 2 người chơi sau khi được random teleport.
+  player-distance: 10
+  # Bán kính nhỏ nhất/lớn nhất (block) tính từ điểm spawn của world đích, để rải vị trí ngẫu nhiên.
+  min-radius: 500
+  max-radius: 5000
+  # Số lần thử tọa độ ngẫu nhiên cho MỖI world trước khi chuyển sang world khác (nếu là pool).
+  max-attempts: 80
+  # Khoảng cách an toàn (block) tính từ viền world border.
+  world-border-padding: 16
+  # Độ cao thêm vào phía trên khối đất tìm được (1.0 = đứng ngay trên mặt đất).
+  y-offset: 1.0
+  # Có cho phép đứng lá cây (leaves) làm mặt đất không.
+  allow-leaves: false
+  # Các vật liệu KHÔNG được chấp nhận làm mặt đất hoặc trong khoảng trống phía trên đầu.
+  unsafe-ground-materials:
+    - LAVA
+    - WATER
+    - FIRE
+    - SOUL_FIRE
+    - MAGMA_BLOCK
+    - CACTUS
+    - POWDER_SNOW
+    - SWEET_BERRY_BUSH
+    - VOID_AIR
+  # Số giây đếm ngược sau khi ghép cặp thành công, trước khi random teleport.
+  countdown-seconds: 3
+
+queue:
+  open-menu-on-base-command: true
+
+# Thông báo khi một người tham gia/rời hàng chờ.
+# Hiện tại gửi cho toàn bộ người chơi online, bất kể họ đang đứng ở world nào.
+queue-notifications:
+  enabled: true
+  include-actor: false
+
+menu:
+  title: "&8Random Pair TP"
+  size: 27
+  filler:
+    enabled: true
+    material: BLACK_STAINED_GLASS_PANE
+    name: " "
+  join:
+    enabled: true
+    slot: 11
+    material: LIME_DYE
+    name: "&a&lTHAM GIA HÀNG CHỜ"
+    lore:
+      - "&7Sau khi nhấn, bạn sẽ chọn"
+      - "&7world muốn random teleport."
+      - ""
+      - "&eNhấn để tiếp tục"
+  leave:
+    enabled: true
+    slot: 15
+    material: RED_DYE
+    name: "&c&lRỜI HÀNG CHỜ"
+    lore:
+      - "&7Rời hàng chờ đang tham gia."
+      - ""
+      - "&eNhấn để rời"
+  info:
+    enabled: true
+    slot: 13
+    material: COMPASS
+    name: "&6&lTHÔNG TIN"
+    lore:
+      - "&7Tổng đang chờ: &f%queue_size% người"
+      - "&7Khoảng cách: &f%distance% block"
+      - "&7World đang bật: &f%world_count%"
+  close:
+    enabled: true
+    slot: 22
+    material: BARRIER
+    name: "&c&lĐóng"
+    lore: []
+
+world-menu:
+  title: "&8Chọn World Random TP"
+  size: 27
+  filler:
+    enabled: true
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+
+messages:
+  prefix: "&6&lRTP &8▸ &r"
+  no-permission: "&cBạn không có quyền sử dụng lệnh này."
+  player-only: "&cLệnh này chỉ dành cho người chơi."
+  unknown-command: "&cLệnh con không hợp lệ."
+  reload-success: "&aĐã tải lại cấu hình RandomPairTP."
+
+  joined: "&aBạn đã tham gia hàng chờ &f%world_name%&a. &7Đang đợi người chơi thứ hai..."
+  already-queued: "&eBạn đã ở trong hàng chờ. Hãy rời hàng chờ trước khi chọn world khác."
+  left: "&cBạn đã rời hàng chờ &f%world_name%&c."
+  not-queued: "&eBạn hiện không ở trong hàng chờ."
+
+  queue-join-broadcast: "&f%player% &ađã tham gia hàng chờ &f%world_name%&a. &7Hiện có &f%world_queue_size% người&7."
+  queue-leave-broadcast: "&f%player% &cđã rời hàng chờ &f%world_name%&c. &7Còn lại &f%world_queue_size% người&7."
+
+  partner-found: "&aĐã ghép cặp với &f%partner%&a! Chuẩn bị random teleport tới &f%world_name%&a..."
+  partner-left: "&cNgười được ghép cùng đã thoát. Bạn đã được đưa lại vào hàng chờ."
+  partner-cancelled: "&eNgười được ghép cùng đã hủy teleport. Bạn đã được đưa lại vào đầu hàng chờ."
+
+  countdown: "&eRandom teleport sau &f%seconds% &egiây..."
+
+  teleport-success: "&aĐã random teleport tới &f%world_name%&a. Người chơi còn lại cách bạn khoảng &e%distance% block&a."
+  teleport-failed: "&cKhông tìm được vị trí an toàn. Hai người đã được đưa lại vào hàng chờ."
+
+  world-unavailable: "&cWorld &f%world% &ckhông tồn tại hoặc chưa được tải."
+  world-disabled: "&cWorld &f%world_name% &chiện đang tắt tính năng random teleport."
+
+  queue-status: "&7Hiện có tổng cộng &f%queue_size% &7người trong các hàng chờ."
+
+sounds:
+  joined:
+    enabled: true
+    sound: block_note_block_pling
+    volume: 1.0
+    pitch: 1.2
+  matched:
+    enabled: true
+    sound: entity_experience_orb_pickup
+    volume: 1.0
+    pitch: 1.2
+  teleported:
+    enabled: true
+    sound: entity_enderman_teleport
+    volume: 1.0
+    pitch: 1.0
+  gui-click:
+    enabled: true
+    sound: ui_button_click
+    volume: 0.6
+    pitch: 1.4

@@ -1,0 +1,17 @@
+name: NeyuRandomDule
+version: '1.0'
+main: vanhauluonsuy.neyuRandomDule.NeyuRandomDule
+api-version: '1.21'
+prefix: RandomPairTP
+authors: [ vanhauluonsuy ]
+description: Random Pair Teleport - ghep cap 2 nguoi choi va random teleport, khong dau.
+website: https://github.com/vanhauluonsuy
+softdepend: [ PlaceholderAPI ]
+
+permissions:
+  rtp.use:
+    description: Cho phep dung menu va cac lenh tham gia/roi hang cho/xem trang thai.
+    default: true
+  rtp.admin:
+    description: Cho phep reload cau hinh RandomPairTP.
+    default: op
