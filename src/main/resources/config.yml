@@ -237,21 +237,21 @@ messages:
 sounds:
   joined:
     enabled: true
-    sound: block_note_block_pling
+    sound: block.note_block.pling
     volume: 1.0
     pitch: 1.2
   matched:
     enabled: true
-    sound: entity_experience_orb_pickup
+    sound: entity.experience_orb.pickup
     volume: 1.0
     pitch: 1.2
   teleported:
     enabled: true
-    sound: entity_enderman_teleport
+    sound: entity.enderman.teleport
     volume: 1.0
     pitch: 1.0
   gui-click:
     enabled: true
-    sound: ui_button_click
+    sound: ui.button.click
     volume: 0.6
     pitch: 1.4
