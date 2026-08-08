@@ -21,15 +21,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Orchestrates the whole random-pair-teleport lifecycle: per-destination queues, matchmaking,
  * countdown and the final one-way teleport. There is deliberately no "fight" or "return" phase:
  * once the teleport succeeds the session simply ends.
  *
- * <p>Every public entry point (and every continuation touching shared state) is funnelled through
- * {@link FoliaScheduler#runGlobal} so the queue/session maps are only ever mutated from one thread,
- * even though callers may invoke us from any per-entity/region thread on Folia.
+ * <p>Every public <em>mutating</em> entry point (and every continuation touching shared state) is
+ * funnelled through {@link FoliaScheduler#runGlobal} so writes only ever happen on one thread, even
+ * though callers may invoke us from any per-entity/region thread on Folia. The read-only query
+ * methods below are called directly on the calling (region) thread by menus/placeholders/the status
+ * command, so the maps themselves are {@link ConcurrentHashMap} - plain {@link LinkedHashMap} is not
+ * safe to read on one thread while the global-region thread mutates it on another.
  */
 public final class RtpManager {
 
@@ -38,9 +42,9 @@ public final class RtpManager {
     private final FoliaScheduler scheduler;
     private final BossBarManager bossBarManager;
 
-    private final Map<String, RtpQueue> queues = new LinkedHashMap<>();
-    private final Map<UUID, String> playerDestination = new LinkedHashMap<>();
-    private final Map<UUID, RtpSession> sessions = new LinkedHashMap<>();
+    private final Map<String, RtpQueue> queues = new ConcurrentHashMap<>();
+    private final Map<UUID, String> playerDestination = new ConcurrentHashMap<>();
+    private final Map<UUID, RtpSession> sessions = new ConcurrentHashMap<>();
     private final Random random = new Random();
 
     public RtpManager(NeyuRandomDule plugin, ConfigManager config, FoliaScheduler scheduler, BossBarManager bossBarManager) {
