@@ -24,6 +24,7 @@ public final class CommandsConfig {
             if (command == null || command.isBlank()) command = defaultCommand;
             command = command.trim();
             if (command.startsWith("/")) command = command.substring(1);
+            if (command.isEmpty()) command = defaultCommand;
             return new Entry(enabled, command);
         }
 

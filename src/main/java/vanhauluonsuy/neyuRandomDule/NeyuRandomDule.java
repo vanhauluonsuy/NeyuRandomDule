@@ -1,6 +1,7 @@
 package vanhauluonsuy.neyuRandomDule;
 
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 import vanhauluonsuy.neyuRandomDule.api.RandomPairTpApi;
 import vanhauluonsuy.neyuRandomDule.boss.BossBarManager;
@@ -21,6 +22,7 @@ import vanhauluonsuy.neyuRandomDule.placeholder.PlaceholderService;
 import vanhauluonsuy.neyuRandomDule.placeholder.RtpPlaceholderExpansion;
 import vanhauluonsuy.neyuRandomDule.rtp.RtpManager;
 import vanhauluonsuy.neyuRandomDule.scheduler.FoliaScheduler;
+import vanhauluonsuy.neyuRandomDule.util.TextUtil;
 
 public final class NeyuRandomDule extends JavaPlugin {
 
@@ -74,10 +76,24 @@ public final class NeyuRandomDule extends JavaPlugin {
         getLogger().info("NeyuRandomDule disabled.");
     }
 
-    private void reload() {
-        configManager.load();
-        menuRefresher.start();
-        registerCommands();
+    /**
+     * Triggered from {@code /rtpadmin reload}, which - unlike onEnable - can run on any
+     * per-player/region thread on Folia. Every other entry point that touches config/command
+     * state is funnelled through the global region thread (see {@link RtpManager}'s own
+     * convention), so do the same here instead of mutating ConfigManager and the shared
+     * CommandMap directly from whatever thread dispatched the command.
+     */
+    private void reload(CommandSender sender) {
+        foliaScheduler.runGlobal(() -> {
+            try {
+                configManager.load();
+                menuRefresher.start();
+                registerCommands();
+                sender.sendMessage(configManager.getMessage("reload-success"));
+            } catch (Exception ex) {
+                sender.sendMessage(TextUtil.color(configManager.rawPrefix() + "&cTai lai cau hinh that bai: " + ex.getMessage()));
+            }
+        });
     }
 
     private void registerCommands() {
@@ -99,6 +115,8 @@ public final class NeyuRandomDule extends JavaPlugin {
         if (commands.getAdmin().isEnabled()) {
             commandRegistrar.register(new AdminCommand(commands.getAdmin().getCommand(), configManager, this::reload));
         }
+
+        commandRegistrar.syncCommands();
     }
 
     public ConfigManager getConfigManager() {

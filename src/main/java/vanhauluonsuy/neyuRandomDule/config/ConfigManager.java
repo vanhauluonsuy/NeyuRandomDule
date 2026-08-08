@@ -9,27 +9,36 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Loads and exposes the entire {@code config.yml} for the Random Pair TP plugin. */
+/**
+ * Loads and exposes the entire {@code config.yml} for the Random Pair TP plugin.
+ *
+ * <p>{@code load()} normally only runs on the global region thread (see
+ * {@link vanhauluonsuy.neyuRandomDule.NeyuRandomDule#reload}), but the getters below are called
+ * directly from whatever per-player/region thread is rendering a menu or a command on Folia. Every
+ * field is {@code volatile} and the collections are rebuilt into a fresh map and swapped in with a
+ * single reference assignment rather than cleared/repopulated in place, so a concurrent reader
+ * always sees either the fully-old or fully-new snapshot - never a torn, half-populated one.
+ */
 public final class ConfigManager {
 
     private final NeyuRandomDule plugin;
 
-    private boolean debug;
+    private volatile boolean debug;
 
-    private CommandsConfig commands;
-    private ActionBarConfig queueActionBar;
-    private TeleportConfig teleport;
-    private QueueConfig queue;
-    private NotificationConfig queueNotifications;
-    private BossBarConfig bossBar;
-    private MainMenuConfig mainMenu;
-    private WorldMenuConfig worldMenu;
+    private volatile CommandsConfig commands;
+    private volatile ActionBarConfig queueActionBar;
+    private volatile TeleportConfig teleport;
+    private volatile QueueConfig queue;
+    private volatile NotificationConfig queueNotifications;
+    private volatile BossBarConfig bossBar;
+    private volatile MainMenuConfig mainMenu;
+    private volatile WorldMenuConfig worldMenu;
 
-    private final Map<String, DestinationConfig> destinations = new LinkedHashMap<>();
+    private volatile Map<String, DestinationConfig> destinations = Map.of();
 
-    private String prefix = "";
-    private final Map<String, String> messages = new LinkedHashMap<>();
-    private final Map<String, SoundConfig> sounds = new LinkedHashMap<>();
+    private volatile String prefix = "";
+    private volatile Map<String, String> messages = Map.of();
+    private volatile Map<String, SoundConfig> sounds = Map.of();
 
     public ConfigManager(NeyuRandomDule plugin) {
         this.plugin = plugin;
@@ -50,13 +59,13 @@ public final class ConfigManager {
         mainMenu = MainMenuConfig.load(config.getConfigurationSection("menu"), plugin.getLogger());
         worldMenu = WorldMenuConfig.load(config.getConfigurationSection("world-menu"));
 
-        destinations.clear();
+        Map<String, DestinationConfig> newDestinations = new LinkedHashMap<>();
         ConfigurationSection worldsSection = config.getConfigurationSection("worlds");
         if (worldsSection != null) {
             for (String key : worldsSection.getKeys(false)) {
                 ConfigurationSection worldSection = worldsSection.getConfigurationSection(key);
                 if (worldSection == null) continue;
-                destinations.put(key, DestinationConfig.loadWorld(key, worldSection, plugin.getLogger()));
+                newDestinations.put(key, DestinationConfig.loadWorld(key, worldSection, plugin.getLogger()));
             }
         }
         ConfigurationSection poolsSection = config.getConfigurationSection("pools");
@@ -64,30 +73,33 @@ public final class ConfigManager {
             for (String key : poolsSection.getKeys(false)) {
                 ConfigurationSection poolSection = poolsSection.getConfigurationSection(key);
                 if (poolSection == null) continue;
-                if (destinations.containsKey(key)) {
+                if (newDestinations.containsKey(key)) {
                     plugin.getLogger().warning("[NeyuRandomDule] pools." + key + " trung ten voi mot world, bo qua pool nay.");
                     continue;
                 }
-                destinations.put(key, DestinationConfig.loadPool(key, poolSection, plugin.getLogger()));
+                newDestinations.put(key, DestinationConfig.loadPool(key, poolSection, plugin.getLogger()));
             }
         }
+        destinations = newDestinations;
 
         prefix = config.getString("messages.prefix", "");
-        messages.clear();
+        Map<String, String> newMessages = new LinkedHashMap<>();
         ConfigurationSection messagesSection = config.getConfigurationSection("messages");
         if (messagesSection != null) {
             for (String key : messagesSection.getKeys(false)) {
-                messages.put(key, messagesSection.getString(key, ""));
+                newMessages.put(key, messagesSection.getString(key, ""));
             }
         }
+        messages = newMessages;
 
-        sounds.clear();
+        Map<String, SoundConfig> newSounds = new LinkedHashMap<>();
         ConfigurationSection soundsSection = config.getConfigurationSection("sounds");
         if (soundsSection != null) {
             for (String key : soundsSection.getKeys(false)) {
-                sounds.put(key, SoundConfig.load(soundsSection.getConfigurationSection(key), plugin.getLogger(), key));
+                newSounds.put(key, SoundConfig.load(soundsSection.getConfigurationSection(key), plugin.getLogger(), key));
             }
         }
+        sounds = newSounds;
 
         if (debug) {
             plugin.getLogger().info("[debug] Config loaded: destinations=" + destinations.keySet()

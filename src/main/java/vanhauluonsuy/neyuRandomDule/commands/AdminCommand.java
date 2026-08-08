@@ -3,17 +3,17 @@ package vanhauluonsuy.neyuRandomDule.commands;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import vanhauluonsuy.neyuRandomDule.config.ConfigManager;
-import vanhauluonsuy.neyuRandomDule.util.TextUtil;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 public final class AdminCommand extends Command {
 
     private final ConfigManager config;
-    private final Runnable reloadAction;
+    private final Consumer<CommandSender> reloadAction;
 
-    public AdminCommand(String name, ConfigManager config, Runnable reloadAction) {
+    public AdminCommand(String name, ConfigManager config, Consumer<CommandSender> reloadAction) {
         super(name);
         this.config = config;
         this.reloadAction = reloadAction;
@@ -28,12 +28,9 @@ public final class AdminCommand extends Command {
         }
 
         if (args.length == 0 || args[0].equalsIgnoreCase("reload")) {
-            try {
-                reloadAction.run();
-                sender.sendMessage(config.getMessage("reload-success"));
-            } catch (Exception ex) {
-                sender.sendMessage(TextUtil.color(config.rawPrefix() + "&cTai lai cau hinh that bai: " + ex.getMessage()));
-            }
+            // Reload runs on the global region thread and reports success/failure back to
+            // sender itself (see NeyuRandomDule#reload) since it can no longer be awaited here.
+            reloadAction.accept(sender);
         } else {
             sender.sendMessage(config.getMessage("unknown-command"));
         }
