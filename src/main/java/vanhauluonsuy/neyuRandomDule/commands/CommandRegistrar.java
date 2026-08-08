@@ -7,6 +7,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Registers/unregisters our commands directly against {@link Bukkit#getCommandMap()} so their
@@ -23,13 +24,14 @@ public final class CommandRegistrar {
 
     public void register(Command command) {
         CommandMap map = Bukkit.getCommandMap();
-        command.register(map);
+        map.register(plugin.getName().toLowerCase(Locale.ROOT), command);
         registered.add(command);
     }
 
     public void unregisterAll() {
         CommandMap map = Bukkit.getCommandMap();
         for (Command command : registered) {
+            map.getKnownCommands().values().removeIf(known -> known == command);
             command.unregister(map);
         }
         registered.clear();
